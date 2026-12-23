@@ -418,6 +418,11 @@
       "default": false
     },
 
+    "allowPrivilegedIntents": {
+      "$ref": "#/definitions/customBoolean",
+      "default": false
+    },
+
     "extraIntents": {
       "$ref": "#/definitions/stringArray",
       "default": []

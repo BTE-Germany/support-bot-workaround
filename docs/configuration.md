@@ -421,10 +421,28 @@ This is useful if you are installing plugins from private repositories that requ
 
 ## Advanced options
 
+#### allowPrivilegedIntents
+**Default** `false`
+
+Modmail starts without privileged gateway intents, even if they appear in `extraIntents`.
+Greetings, join and leave notifications, and presence updates are disabled.
+Modmail looks up individual members when opening a ticket. If no membership data is
+available, the ticket header still shows the user and account age.
+
+If Discord hides ordinary server messages, mention the bot before a command or snippet
+in the inbox, for example `@Modmail !r Hello` or `@Modmail !close`. Select the actual bot
+mention in Discord. Staff permissions still apply. Use explicit reply commands because
+`alwaysReply` cannot forward messages whose text and attachments Discord hides.
+
+To restore membership events, enable **Server Members Intent** in the Discord Developer
+Portal, set `allowPrivilegedIntents = true`, and restart. Modmail requests it when greetings,
+join notifications or leave notifications are enabled, or when listed in `extraIntents`.
+
 #### extraIntents
-**Default:** *None*  
-If you're using or developing a plugin that requires extra [Gateway Intents](https://discord.com/developers/docs/topics/gateway#gateway-intents),
-you can specify them here.
+**Default** *None*
+
+Plugins can request additional [Gateway Intents](https://docs.discord.com/developers/events/gateway).
+For `guildPresences`, also enable **Presence Intent** in the portal.
 
 Example:
 ```ini

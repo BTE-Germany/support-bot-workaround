@@ -6,6 +6,21 @@ const publicIp = require("public-ip");
 const config = require("./cfg");
 const { BotError } = require("./BotError");
 
+// Without member events the cache can retain outdated roles and join dates.
+async function getGuildMember(guild, userId) {
+  if (bot.options.intents & Eris.Constants.Intents.guildMembers) {
+    const cached = guild.members.get(userId);
+    if (cached) return cached;
+  }
+
+  try {
+    return await bot.getRESTGuildMember(guild.id, userId);
+  } catch (err) {
+    if (err.code !== 10007) console.warn("Member lookup failed for guild", guild.id, err.code || err.message);
+    return null;
+  }
+}
+
 const userMentionRegex = /^<@!?([0-9]+?)>$/;
 
 let inboxGuild = null;
@@ -491,6 +506,7 @@ function chunkMessageLines(str, maxChunkLength = 1990) {
 }
 
 module.exports = {
+  getGuildMember,
   getInboxGuild,
   getMainGuilds,
   getLogChannel,

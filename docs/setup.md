@@ -13,7 +13,7 @@ To keep it online, you need to keep the bot process running.
 
 ## Prerequisites
 1. Create a bot on the [Discord Developer Portal](https://discordapp.com/developers/)
-2. Turn on **Server Members Intent** in the bot's settings page on the developer portal ([Image](server-members-intent-2.png))
+2. Privileged intents are optional. See [allowPrivilegedIntents](configuration.md#allowprivilegedintents) for greetings and membership notifications.
 3. Install Node.js 14 (LTS)
     * Node.js 15 is not currently officially supported
 4. [Download the latest bot release here](https://github.com/Dragory/modmailbot/releases/latest) (click on "Source code (zip)")

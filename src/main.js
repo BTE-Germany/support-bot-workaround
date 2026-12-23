@@ -122,7 +122,9 @@ function initBaseMessageHandlers() {
     const thread = await threads.findByChannelId(msg.channel.id);
     if (! thread) return;
 
-    if (! msg.author.bot && (msg.content.startsWith(config.prefix) || msg.content.startsWith(config.snippetPrefix))) {
+    // Discord can redact both content and attachments without Message Content.
+    if (! msg.content && ! (msg.attachments && msg.attachments.length)) return;
+    if (! msg.author.bot && [config.prefix, config.snippetPrefix, config.snippetPrefixAnon].some(prefix => msg.content.startsWith(prefix))) {
       // Save commands as "command messages"
       thread.saveCommandMessageToLogs(msg);
     } else if (! msg.author.bot && config.alwaysReply) {
@@ -280,7 +282,7 @@ function initBaseMessageHandlers() {
       if (utils.isStaff(msg.member)) return;
     } else {
       // For separate server setups, check if the member is staff on the modmail server
-      const inboxMember = utils.getInboxGuild().members.get(msg.author.id);
+      const inboxMember = await utils.getGuildMember(utils.getInboxGuild(), msg.author.id);
       if (inboxMember && utils.isStaff(inboxMember)) return;
     }
 
@@ -332,6 +334,7 @@ function initUpdateNotifications() {
 }
 
 function getBasePlugins() {
+  const memberEvents = bot.options.intents & Eris.Constants.Intents.guildMembers;
   return [
     "file:./src/modules/reply",
     "file:./src/modules/close",
@@ -340,14 +343,14 @@ function getBasePlugins() {
     "file:./src/modules/move",
     "file:./src/modules/snippets",
     "file:./src/modules/suspend",
-    "file:./src/modules/greeting",
+    ...(memberEvents ? ["file:./src/modules/greeting"] : []),
     "file:./src/modules/webserverPlugin",
     "file:./src/modules/typingProxy",
     "file:./src/modules/version",
     "file:./src/modules/newthread",
     "file:./src/modules/id",
     "file:./src/modules/alert",
-    "file:./src/modules/joinLeaveNotification",
+    ...(memberEvents ? ["file:./src/modules/joinLeaveNotification"] : []),
     "file:./src/modules/roles",
   ];
 }

@@ -6,7 +6,6 @@ const uuid = require("uuid");
 const humanizeDuration = require("humanize-duration");
 const crypto = require("crypto");
 
-const bot = require("../bot");
 const knex = require("../knex");
 const config = require("../cfg");
 const utils = require("../utils");
@@ -122,16 +121,7 @@ async function createNewThreadForUser(user, opts = {}) {
     const userGuildData = new Map();
 
     for (const guild of mainGuilds) {
-      let member = guild.members.get(user.id);
-
-      if (! member) {
-        try {
-          member = await bot.getRESTGuildMember(guild.id, user.id);
-        } catch (e) {
-          continue;
-        }
-      }
-
+      const member = await utils.getGuildMember(guild, user.id);
       if (member) {
         userGuildData.set(guild.id, { guild, member });
       }
@@ -242,19 +232,21 @@ async function createNewThreadForUser(user, opts = {}) {
 
     // Post some info to the beginning of the new thread
     const languageRoleIDs = ["696123338774544475","696123340468781136","696123149606977628","696123325344251995","696123339990892584","696123331673587742","696123339063820329","696121533663281205","696139193029492757"]
-    const guildData = userGuildData.get(userGuildData.keys().next().value)
+    const guildData = userGuildData.values().next().value;
     const accountAge = humanizeDuration(Date.now() - user.createdAt, {largest: 2, round: true});
-    const {nickname, joinDate} = getHeaderGuildInfo(guildData.member);
 
-    let infoHeader = ""
-
-    infoHeader += `**User:** ${user.username}#${user.discriminator} (${user.id})`;
-    infoHeader += `, **nickname:** ${utils.escapeMarkdown(nickname)}`;
+    let infoHeader = `**User:** ${user.username}#${user.discriminator} (${user.id})`;
     infoHeader += `\n**Account age:** ${accountAge}`;
-    infoHeader += `, **joined:** ${joinDate} ago`;
-    const roles = guildData.member.roles.map(roleId => guildData.guild.roles.get(roleId)).filter(Boolean);
-    const languageRoles = roles.filter(r => languageRoleIDs.includes(r.id))
-    infoHeader += `\n**Language roles:** ${languageRoles.map(r => r.name).join(", ")}`;
+    if (guildData) {
+      const {nickname, joinDate} = getHeaderGuildInfo(guildData.member);
+      const roles = guildData.member.roles.map(roleId => guildData.guild.roles.get(roleId)).filter(Boolean);
+      const languageRoles = roles.filter(r => languageRoleIDs.includes(r.id));
+      infoHeader += `, **joined:** ${joinDate} ago`;
+      infoHeader += `\n**Nickname:** ${utils.escapeMarkdown(nickname)}`;
+      infoHeader += `\n**Language roles:** ${languageRoles.map(r => r.name).join(", ")}`;
+    } else {
+      infoHeader += "\n**Server membership:** unavailable";
+    }
 
     // Modmail history / previous logs
     const userLogCount = await getClosedThreadCountByUserId(user.id);
